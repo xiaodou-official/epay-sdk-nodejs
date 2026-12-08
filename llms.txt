@@ -1,0 +1,23 @@
+# epay-sdk-nodejs
+
+> 易支付协议（MD5 签名家族）Node.js SDK：建单（submit.php / mapi.php）、查单（api.php）、异步通知验签；零依赖（Node ≥18），附金标向量自检。协议家族通用实现，默认示例网关为小豆支付开放平台；资金由持牌支付公司结算进商户自己的账户。
+
+## 签名规则（V1）
+
+- 参数（URL 解码后的原值）→ 剔除 `sign` / `sign_type` / 空值 → 键名 ASCII 升序 → `k=v` 以 `&` 拼接 → 直接接密钥（无分隔符）→ MD5 小写十六进制。
+- 中文按 UTF-8 参与 MD5；签名串里永远是原值，URL 编码只在传输层。
+- 通知回执：HTTP 2xx 且响应体 `success`（大小写不敏感）。
+- 约束：pid 8 位数字；金额元为单位最多两位小数；notify_url/return_url 必须 https；type 仅 alipay / wxpay。
+
+## 代码入口
+
+- `src/sign.js`：签名串构造 / MD5 签名 / 恒定时间验签
+- `src/client.js`：`buildOrderParams` / `buildSubmitUrl` / `mapiCreateOrder` / `queryOrder` / `verifyNotify` / `notifyAck`
+- `test/self-test.js`：`node --test test/`，8 组金标向量离线自检（不需要密钥）
+
+## 相关链接
+
+- 协议字段级文档：https://xdfair.cn/docs/epay-compat/
+- 浏览器本地签名比对工具：https://xdfair.cn/tools/epay-sign/
+- 各系统配置要点（独角数卡 / New API / Sub2API / done-hub / orion-key）：https://xdfair.cn/compatibility/epay/
+- 开放平台主仓（RSA2 签名 API 面）：https://github.com/xiaodou-official/xiaodou-open-platform
