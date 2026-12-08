@@ -125,14 +125,13 @@ async function mapiCreateOrder(order) {
  */
 async function queryOrder({ gateway, pid, secret, outTradeNo }) {
   const base = String(gateway || '').replace(/\/+$/u, '');
+  // api.php 认证约定：查询面不带 MD5 签名，要求直传 `key`＝商户密钥（经典易支付查询形态）。
   const params = {
     act: 'order',
     pid: String(pid),
+    key: String(secret),
     out_trade_no: String(outTradeNo),
-    sign_type: 'MD5',
-    sign: '',
   };
-  params.sign = computeSign(params, secret);
   const body = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) body.append(key, value);
   const response = await fetch(`${base}/api.php`, {
